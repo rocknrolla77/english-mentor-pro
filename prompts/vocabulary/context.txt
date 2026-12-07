@@ -1,0 +1,1 @@
+Create contextual retrieval tasks for the supplied fixed vocabulary block. Never add expressions. Use plausible distractors and explicitly constrain meaning if alternatives would otherwise work. Include every requested target exactly as instructed. Inflect verbs to match the sentence. Return exact gap maps and explanations. Avoid previously shown texts. Return JSON only.

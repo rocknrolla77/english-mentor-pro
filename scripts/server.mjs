@@ -1,0 +1,12 @@
+import next from 'next';
+import http from 'node:http';
+import path from 'node:path';
+if(process.platform!=='win32')process.umask(0o077);
+const port=Number(process.env.PORT||3000);
+process.title=`english-mentor-pro:${process.cwd()}`;
+const app=next({dev:false,hostname:'127.0.0.1',port});
+await app.prepare();
+const handle=app.getRequestHandler();
+const server=http.createServer((req,res)=>handle(req,res));
+server.listen(port,'127.0.0.1',()=>console.log(`English Mentor Pro http://127.0.0.1:${port}`));
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{server.close(()=>process.exit(0));setTimeout(()=>process.exit(0),5000).unref();});

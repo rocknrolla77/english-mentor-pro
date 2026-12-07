@@ -1,0 +1,36 @@
+import {expect,test} from '@playwright/test';
+
+test('selects Grok for text practice and shows real provider metadata from the fixture',async({page,request})=>{
+ const state=await(await request.get('/api/state')).json();
+ await request.post('/api/profile',{data:{...state.profile,onboarded:true}});
+ const ai=await(await request.get('/api/ai/status')).json();
+ await request.post('/api/ai/config',{data:{...ai.config,allowLearnerText:true}});
+ await page.goto('/#settings');
+ await page.getByLabel('Провайдер',{exact:true}).selectOption('grok');
+ await page.getByLabel('Разрешаю отправку учебных запросов в тарифицируемый Grok API').check();
+ await page.getByRole('button',{name:'Сохранить текстовый провайдер'}).click();
+ await expect(page.getByText('Настройки текстового AI сохранены.')).toBeVisible();
+ const lesson=await(await request.post('/api/lesson/start',{data:{topicId:'conditionals'}})).json();
+ const practice=await(await request.post('/api/lesson/practice',{data:{id:lesson.id}})).json();
+ expect(practice.model).toBe('grok-e2e-fixture');
+ expect(practice.prompt).toContain('rained tomorrow');
+ const start=await(await request.post('/api/conversation/start',{data:{scenario:'A fictional encounter',mode:'Fluency'}})).json();
+ const response=await request.post('/api/chat',{data:{id:start.id,message:'I want to practise English.',role:'speaking'}});
+ const events=(await response.text()).trim().split('\n').map(line=>JSON.parse(line));
+ expect(events[0]).toMatchObject({model:'grok-e2e-fixture',text:'Hello! What would you like to practise today?'});
+ await page.reload();
+ await expect(page.getByLabel('Провайдер',{exact:true})).toHaveValue('grok');
+ const status=await(await request.get('/api/ai/status')).json();
+ expect(status.lastResponse.model).toBe('grok-e2e-fixture');
+ expect(JSON.stringify(status)).not.toContain('fixture-e2e-text-provider');
+ await page.getByRole('button',{name:'Заблокировать все облачные запросы'}).click();
+ await expect(page.getByText('Облачные запросы заблокированы.')).toBeVisible();
+ await page.reload();
+ await expect(page.getByText('Облачные запросы заблокированы.')).toBeVisible();
+ const staleSave=await request.post('/api/ai/config',{data:{...ai.config,cloudEnabled:true,allowLearnerText:true}});
+ expect(staleSave.ok()).toBe(true);
+ const blocked=await request.post('/api/lesson/practice',{data:{id:lesson.id}});
+ expect(blocked.ok()).toBe(false);
+ const after=await(await request.get('/api/ai/status')).json();
+ expect(after.requests).toEqual(status.requests);
+});

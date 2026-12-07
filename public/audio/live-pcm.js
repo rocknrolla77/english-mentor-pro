@@ -1,0 +1,5 @@
+class MentorPCM extends AudioWorkletProcessor {
+ constructor(){super();this.samples=[];this.position=0;this.packet=new Int16Array(1600);this.used=0;this.enabled=true;this.port.onmessage=e=>{this.enabled=!!e.data.enabled;if(!this.enabled){this.samples=[];this.position=0;this.used=0;}};}
+ process(inputs,outputs){for(const channel of outputs[0]||[])channel.fill(0);const input=inputs[0]?.[0];if(!this.enabled||!input)return true;for(const v of input)this.samples.push(v);const step=sampleRate/16000;while(this.position+1<this.samples.length){const i=Math.floor(this.position),f=this.position-i;const v=Math.max(-1,Math.min(1,this.samples[i]*(1-f)+this.samples[i+1]*f));this.packet[this.used++]=Math.round(v*(v<0?32768:32767));this.position+=step;if(this.used===this.packet.length){const buffer=this.packet.buffer;this.port.postMessage(buffer,[buffer]);this.packet=new Int16Array(1600);this.used=0;}}const consumed=Math.floor(this.position);this.samples=this.samples.slice(consumed);this.position-=consumed;return true;}
+}
+registerProcessor('mentor-pcm',MentorPCM);

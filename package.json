@@ -1,0 +1,43 @@
+{
+  "name": "english-mentor-pro",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "test": "vitest run",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:e2e": "playwright test",
+    "lint": "oxlint src scripts tests",
+    "demo": "node --import tsx scripts/demo.ts",
+    "test:browser": "node scripts/browser-suite.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "3.7.0",
+    "lucide-react": "1.84.0",
+    "mammoth": "1.13.0",
+    "next": "16.4.6",
+    "pdf-parse": "2.4.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "3.11.3",
+    "ts-fsrs": "6.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "oxlint": "^1.97.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "license": "AGPL-3.0-only"
+}

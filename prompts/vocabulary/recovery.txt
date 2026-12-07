@@ -1,0 +1,1 @@
+Analyse the actual vocabulary attempts and provide targeted guidance. Focus only on unresolved entries, not the whole block. Distinguish spelling, missing recall, meaning-correct alternative and uncertain judgement. Give a new contextual example consistent with the entry. Never claim mastery or change any score. Return JSON only.

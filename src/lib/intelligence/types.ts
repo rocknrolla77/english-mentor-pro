@@ -1,0 +1,12 @@
+export const tasks=['tutor','lesson','vocabulary','grammar','context','cloze','translation','writing','diagnostic','speaking-analysis','quality','recovery','formatting','live','tts','benchmark'] as const;
+export type Task=typeof tasks[number];
+export type Modality='text'|'live'|'tts';
+export type Priority='background'|'normal'|'high';
+export type Message={role:'system'|'user'|'assistant';content:string};
+export type Status='untested'|'available'|'temporary'|'quota'|'permission'|'paid'|'unsupported'|'disabled'|'quality_failed';
+export type Capabilities={text:boolean;structured:boolean;stream:boolean;audio:boolean;live:boolean};
+export type Admission={status:'unverified'|'provisional'|'passed';sampleCount:number;benchmarkId?:string};
+export type ModelRecord={id:string;name:string;apiId:string|null;version:string|null;modality:Modality;status:Status;enabled:boolean;cataloguePresent:boolean;methods:string[];capabilities:Capabilities;confirmedCapabilities:Partial<Capabilities>;freeDocumented:boolean;pricingSource:string;documentationChecked:string;quota:{rpm:number|null;tpm:number;rpd:number|null;reserve:number};checkedAt:string|null;lastSuccess:string|null;averageMs:number|null;successes:number;lastError:string|null;quality:Partial<Record<Task,Admission>>};
+export type Usage={input:number|null;output:number|null;thinking:number|null;total:number|null};
+export type Result={text:string;model:string;modelVersion:string;usage:Usage;elapsedMs:number;firstTokenMs?:number;audio?:{data:string;mimeType:string};requestId?:string;cached?:boolean;fallbackReason?:string};
+export type GenerateOptions={schema?:unknown;signal?:AbortSignal;quality?:boolean;reasoning?:boolean;task?:Task;priority?:Priority;maxTokens?:number;timeoutMs?:number;modelId?:string;cache?:boolean;validate?:(value:unknown)=>unknown;excludeModels?:string[];useConfiguredProvider?:boolean};
