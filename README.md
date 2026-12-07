@@ -33,7 +33,7 @@ The English demo covers these seven screens and uses the existing assessment and
 
 ## Quick start
 
-Install Node.js 26 and npm, then run the following from the project root.
+Install Node.js 26 and npm. On Ubuntu or Debian, run `sudo apt install espeak-ng` to enable offline listening exercises. Then run the following from the project root.
 
 ```sh
 npm ci
@@ -47,7 +47,7 @@ The local instance is designed for one learner on a trusted computer. Keep the s
 
 ## Architecture and privacy
 
-Next.js, React, and TypeScript provide the UI and local API. SQLite stores learning evidence, settings, and session state. Zod validates request and provider contracts. FSRS schedules retrieval practice. Local speech recognition uses FFmpeg and an optional Whisper installation, while native local speech synthesis uses macOS voices.
+Next.js, React, and TypeScript provide the UI and local API. SQLite stores learning evidence, settings, and session state. Zod validates request and provider contracts. FSRS schedules retrieval practice. Local speech recognition uses FFmpeg and an optional Whisper installation, and offline speech synthesis uses macOS voices or eSpeak NG on Linux.
 
 The local database, recorded audio, backups, and credentials stay outside the public release. Optional cloud use sends the context needed for the selected task. Text, document, and audio permissions are separate. Review the [architecture](docs/ARCHITECTURE.md) and [security model](SECURITY.md) before enabling providers.
 

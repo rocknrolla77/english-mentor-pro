@@ -24,7 +24,20 @@ test('onboarding, diagnosis, plan, lesson, error, FSRS, chat and persistence',as
  const state=await (await request.get('/api/state')).json();
  const s=state.sessions.find((s:any)=>s.kind==='assessment');
  let current=await (await request.get(`/api/session?id=${s.id}`)).json();
- while(current.item){const item=items.find(i=>i.id===current.item.id)!;if(current.item.hasAudio){const a=await request.post('/api/session/listen',{data:{id:s.id}});expect(a.ok()).toBeTruthy();}const r=await post(request,'session/answer',{id:s.id,itemId:item.id,answer:item.answers[0]});current=r.session;}
+ while(current.item){
+  const item=items.find(i=>i.id===current.item.id)!;
+  if(current.item.hasAudio){
+   const audio=await request.post('/api/session/listen',{data:{id:s.id}});
+   expect(audio.ok(),audio.ok()?undefined:await audio.text()).toBeTruthy();
+   expect(audio.headers()['content-type']).toBe('audio/wav');
+   const wav=await audio.body();
+   expect(wav.subarray(0,4).toString()).toBe('RIFF');
+   expect(wav.subarray(8,12).toString()).toBe('WAVE');
+   expect(wav.length).toBeGreaterThan(44);
+  }
+  const r=await post(request,'session/answer',{id:s.id,itemId:item.id,answer:item.answers[0]});
+  current=r.session;
+ }
  expect(current.status).toBe('completed');
  const plan=await post(request,'plan',{});expect(plan.days).toHaveLength(7);expect(plan.overallLevel).toBeNull();
  const lesson=await post(request,'lesson/start',{topicId:'conditionals'});let l=lesson;
